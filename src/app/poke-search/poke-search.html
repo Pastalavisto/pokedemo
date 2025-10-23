@@ -1,0 +1,15 @@
+<input [(ngModel)]="id"> {{ id }}
+<input readonly value={{id}}> @for (pokemon of pokemons; track pokemon.id) {
+<li>{{pokemon.name}}</li>
+}
+<input [(ngModel)]="nameFilter">
+<label for="pokemon">Pokémons :</label>
+<select id="pokemon" [(ngModel)]="selectedPokemon">
+    @for (pokemon of (pokemons | filterPokemonPipe:'name':nameFilter); track pokemon.id) {
+        <option [ngValue]="pokemon">{{pokemon.name}}</option>
+    }
+</select>
+<button (click)="onPokemonSelected()">GO</button>
+
+<li>{{selectedPokemon?.name}}</li>
+<li>{{selectedPokemon?.id}}</li>
