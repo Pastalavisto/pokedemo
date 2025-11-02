@@ -1,0 +1,7 @@
+<img src="{{selectedPokemon()?.sprites?.front_default}}">
+<li>{{selectedPokemon()?.name}}</li>
+<li>{{selectedPokemon()?.id}}</li>
+@for (stat of selectedPokemon()?.stats; track stat.stat.name) {
+<li>{{stat.base_stat}}</li>
+<li>{{stat.stat.name}}</li>
+}

@@ -1,0 +1,13 @@
+<input [(ngModel)]="id"> {{ id }}
+<input readonly value={{id}}>
+<mat-form-field>
+    <mat-label>Rechercher :</mat-label>
+    <input matInput type="text" [(ngModel)]="nameFilter">
+</mat-form-field>
+<label for="pokemon">Pokémons :</label>
+<select id="pokemon" [(ngModel)]="id">
+    @for (pokemon of (pokemons | filterPokemonPipe:'name':nameFilter); track pokemon.id) {
+        <option [value]="pokemon.id">{{pokemon.name}}</option>
+    }
+</select>
+<button (click)="onPokemonSelected(id)">GO</button>
