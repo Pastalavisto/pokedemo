@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, signal, WritableSignal } from '@angular/core';
 import { Pokemon } from '../../models/pokemon.model';
 import { PokeApiService } from '../../services/poke-api-service';
 import { SelectedPokemonService } from '../../services/selected-pokemon-service';
@@ -9,26 +9,27 @@ import { SelectedPokemonService } from '../../services/selected-pokemon-service'
   templateUrl: './poke-search.html',
   styleUrl: './poke-search.css',
 })
-export class PokeSearch implements OnInit {
-  id: number = 0;
-  pokemons: Pokemon[] = [];
-  nameFilter: string = "";
+export class PokeSearch implements OnInit {  
+  selectedId!: WritableSignal<number>; 
+  nameFilter = signal<string>('');
 
-  constructor(private pokeApiService: PokeApiService, private selectedPokemonService: SelectedPokemonService) { }
+  constructor(
+    public pokeApiService: PokeApiService, 
+    private selectedPokemonService: SelectedPokemonService
+  ) {
+    this.selectedId = this.selectedPokemonService.selectedPokemonId;
+  }
 
   ngOnInit(): void {
-    this.loadPokemons();
+    this.pokeApiService.loadPokemons();
   }
 
-  loadPokemons() {
-    this.pokeApiService.getPokemons().subscribe({
-      next: (data) => { this.pokemons = data; console.log(data) },
-      error: (err) => console.error('Erreur de chargement des pokémons', err)
-    })
+  onPokemonSelected(id: number | null) {
+    if (!id) return;
+    this.selectedPokemonService.setId(id);
   }
 
-  onPokemonSelected(id: number) {
-    this.selectedPokemonService.setId(id)
+  onNameFilterChange(name: string) {
+    this.nameFilter.set(name);
   }
-
 }

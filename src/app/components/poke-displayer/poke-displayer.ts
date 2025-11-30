@@ -1,7 +1,7 @@
-import { Component, effect, signal } from '@angular/core';
-import { Pokemon } from '../../models/pokemon.model';
-import { SelectedPokemonService } from '../../services/selected-pokemon-service';
+// Aucune modification nécessaire, ce composant est déjà bien configuré pour réagir aux changements
+import { Component, effect } from '@angular/core';
 import { PokeApiService } from '../../services/poke-api-service';
+import { SelectedPokemonService } from '../../services/selected-pokemon-service';
 
 @Component({
   selector: 'app-poke-displayer',
@@ -10,20 +10,18 @@ import { PokeApiService } from '../../services/poke-api-service';
   styleUrl: './poke-displayer.css'
 })
 export class PokeDisplayer {
-  selectedPokemon = signal<Pokemon | undefined>(undefined);
-  constructor(private pokeApiService: PokeApiService, private selectedPokemonService: SelectedPokemonService) {
+  constructor(
+    public pokeApiService: PokeApiService,
+    public selectedPokemonService: SelectedPokemonService
+  ) {
+
     effect(() => {
       const id = this.selectedPokemonService.selectedPokemonId();
-      if (id !== 0) {
-        this.pokeApiService.getPokemonById(id).subscribe((data) => {
-          this.selectedPokemon.set(data);
-        });
+      if (id !== 0 && id !== null) {
+        this.pokeApiService.loadPokemonById(id);
       } else {
-        this.selectedPokemon.set(undefined);
+        this.pokeApiService.selectedPokemon.set(null);
       }
     });
   }
-
-
-
 }

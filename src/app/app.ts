@@ -1,4 +1,5 @@
 import { Component, signal } from '@angular/core';
+import { SelectedPokemonService } from './services/selected-pokemon-service';
 
 @Component({
   selector: 'app-root',
@@ -8,4 +9,6 @@ import { Component, signal } from '@angular/core';
 })
 export class App {
   protected readonly title = signal('pokedemo');
+  constructor(public selectedPokemonService: SelectedPokemonService) { }
+
 }

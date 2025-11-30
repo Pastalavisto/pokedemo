@@ -1,7 +1,6 @@
-// src/app/services/pokemon.service.ts
-import { Injectable } from '@angular/core';
+import { Injectable, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { map, Observable } from 'rxjs';
+import { map } from 'rxjs';
 import { Pokemon } from '../models/pokemon.model';
 
 export interface PokedexResponse {
@@ -17,32 +16,45 @@ export interface PokemonEntry {
 }
 
 @Injectable({
-  providedIn: 'root' 
+  providedIn: 'root'
 })
 export class PokeApiService {
+
   private apiUrl = 'https://pokeapi.co/api/v2';
 
-  constructor(private http: HttpClient) { }
+  pokemons = signal<Pokemon[]>([]);
+  selectedPokemon = signal<Pokemon | null>(null);
 
-  getPokemons(): Observable<Pokemon[]> {
-    return this.http.get<PokedexResponse>(`${this.apiUrl}/pokedex/1`).pipe(
-      map((response) =>
-        response.pokemon_entries.map((entry) => ({
+  constructor(private http: HttpClient) {}
+
+  loadPokemons() {
+    this.http.get<PokedexResponse>(`${this.apiUrl}/pokedex/1`).pipe(
+      map(response =>
+        response.pokemon_entries.map(entry => ({
           id: entry.entry_number,
           name: entry.pokemon_species.name,
           url: entry.pokemon_species.url,
         }))
       )
-    );
+    ).subscribe({
+      next: pokemons => this.pokemons.set(pokemons),
+      error: err => console.error('Erreur de chargement des pokémons', err)
+    });
   }
 
-
-  // 🔹 Récupérer un Pokémon par son nom ou son id
-  getPokemonByName(name: string): Observable<Pokemon> {
-    return this.http.get<any>(`${this.apiUrl}/pokemon/${name}`);
+  loadPokemonByName(name: string) {
+    this.http.get<any>(`${this.apiUrl}/pokemon/${name}`)
+      .subscribe({
+        next: pokemon => this.selectedPokemon.set(pokemon),
+        error: err => console.error('Erreur getPokemonByName', err)
+      });
   }
 
-  getPokemonById(id: number): Observable<any> {
-    return this.http.get<any>(`${this.apiUrl}/pokemon/${id}`);
+  loadPokemonById(id: number) {
+    this.http.get<any>(`${this.apiUrl}/pokemon/${id}`)
+      .subscribe({
+        next: pokemon => this.selectedPokemon.set(pokemon),
+        error: err => console.error('Erreur getPokemonById', err)
+      });
   }
 }
