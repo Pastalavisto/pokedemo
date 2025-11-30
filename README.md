@@ -1,4 +1,4 @@
-HAMEAU Nathan M1 IL ALT
+### HAMEAU Nathan M1 IL ALT
 **Angular et l'API Pokémon (PokeAPI)**.
 
 ## Pré-requis
